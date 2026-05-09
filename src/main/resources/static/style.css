@@ -1,0 +1,69 @@
+/* ===== GLOBAL STYLE ===== */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    margin: 0;
+    padding: 0;
+}
+
+/* Center container */
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+/* Title */
+.card h2 {
+    margin-bottom: 20px;
+    color: #4a47a3;
+}
+
+/* Inputs */
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+/* Button */
+button {
+    width: 95%;
+    padding: 10px;
+    background: #4a47a3;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* Hover */
+button:hover {
+    background: #3a3780;
+}
+
+/* Link */
+a {
+    display: block;
+    margin-top: 10px;
+    color: #4a47a3;
+    text-decoration: none;
+}

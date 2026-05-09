@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify OTP</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            background:url("https://images.unsplash.com/photo-1521737604893-d14cc237f11d") no-repeat center/cover;
+            position:relative;
+        }
+
+        body::before{
+            content:"";
+            position:absolute;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.6);
+        }
+
+        .card{
+            position:relative;
+            z-index:1;
+
+            width:350px;
+            padding:30px;
+
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(20px);
+
+            border-radius:15px;
+            border:1px solid rgba(255,255,255,0.1);
+
+            color:white;
+            text-align:center;
+        }
+
+        h2{
+            margin-bottom:20px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin:10px 0;
+
+            border:none;
+            outline:none;
+            border-radius:10px;
+
+            background:rgba(255,255,255,0.1);
+            color:white;
+        }
+
+        input::placeholder{
+            color:#cbd5e1;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:10px;
+
+            border:none;
+            border-radius:10px;
+
+            background:linear-gradient(90deg,#4f46e5,#9333ea);
+            color:white;
+            cursor:pointer;
+
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        button:hover{
+            transform:scale(1.03);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Verify OTP</h2>
+
+    <input id="email" placeholder="Email">
+    <input id="otp" placeholder="Enter OTP">
+
+    <button onclick="verify()">Verify</button>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

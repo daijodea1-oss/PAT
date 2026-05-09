@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:url("https://images.unsplash.com/photo-1521737604893-d14cc237f11d") no-repeat center/cover;
+            position:relative;
+        }
+
+        body::before{
+            content:"";
+            position:absolute;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.6);
+        }
+
+        .card{
+            position:relative;
+            z-index:1;
+            width:360px;
+            padding:30px;
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(20px);
+            border-radius:15px;
+            color:white;
+            text-align:center;
+        }
+
+        h2{
+            margin-bottom:20px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin:10px 0;
+            border:none;
+            border-radius:10px;
+            background:rgba(255,255,255,0.1);
+            color:white;
+        }
+
+        input::placeholder{
+            color:#cbd5e1;
+        }
+
+        .btn{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            margin-top:10px;
+            cursor:pointer;
+            font-weight:500;
+        }
+
+        .student-btn{
+            background:linear-gradient(90deg,#4f46e5,#9333ea);
+            color:white;
+        }
+
+        .hr-btn{
+            background:linear-gradient(90deg,#059669,#10b981);
+            color:white;
+        }
+
+        .btn:hover{
+            transform:scale(1.03);
+        }
+
+        a{
+            display:block;
+            margin-top:15px;
+            color:#cbd5e1;
+            text-decoration:none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Login</h2>
+
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+
+    <button class="btn student-btn" onclick="login('STUDENT')">
+        Login as Student
+    </button>
+
+    <button class="btn hr-btn" onclick="login('HR')">
+        Login as HR
+    </button>
+
+    <a href="register.html">Create new account</a>
+</div>
+
+<script>
+
+    const BASE_URL = "http://localhost:8080";
+
+    // 🔒 AUTO REDIRECT IF ALREADY LOGGED IN
+    (function(){
+        const token = localStorage.getItem("token");
+        const role = localStorage.getItem("role");
+
+        if(token){
+            if((role || "").toUpperCase() === "HR"){
+                window.location.href = "hr.html";
+            } else {
+                window.location.href = "dashboard.html";
+            }
+        }
+    })();
+
+    // ================= LOGIN =================
+    function login(selectedRole) {
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!email || !password) {
+            alert("Enter email & password");
+            return;
+        }
+
+        fetch(BASE_URL + "/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, password })
+        })
+        .then(res => {
+            if(!res.ok){
+                throw new Error("Invalid credentials");
+            }
+            return res.json();
+        })
+        .then(data => {
+
+            if (!data.token) {
+                alert(data.message || "Login failed");
+                return;
+            }
+
+            // ✅ SAVE BOTH TOKEN + ROLE
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("role", data.role);
+
+            const backendRole = (data.role || "").toUpperCase();
+
+            // 🔥 ROLE MATCH CHECK
+            if (backendRole !== selectedRole) {
+                alert("❌ Wrong role! Select correct login button");
+                return;
+            }
+
+            // 🔥 REDIRECT
+            if (backendRole === "HR") {
+                window.location.href = "hr.html";
+            } else {
+                window.location.href = "dashboard.html";
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Login failed (check email/password)");
+        });
+    }
+
+</script>
+
+</body>
+</html>

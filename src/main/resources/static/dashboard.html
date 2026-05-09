@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>
+        Student Dashboard
+    </title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            background:
+                linear-gradient(135deg,#0f172a,#1e293b);
+        }
+
+        .sidebar{
+            width:260px;
+            background:#111827;
+            padding:20px;
+            color:white;
+        }
+
+        .logo{
+            text-align:center;
+            margin-bottom:25px;
+            font-size:24px;
+            font-weight:600;
+        }
+
+        .menu-item{
+            padding:14px;
+            margin-top:12px;
+            border-radius:10px;
+            cursor:pointer;
+            background:#1f2937;
+            transition:0.3s;
+        }
+
+        .menu-item:hover{
+            background:#374151;
+            transform:translateX(5px);
+        }
+
+        .main{
+            flex:1;
+            padding:25px;
+            color:white;
+        }
+
+        .title{
+            font-size:32px;
+            font-weight:600;
+            margin-bottom:20px;
+        }
+
+        .card{
+            background:#1f2937;
+            padding:22px;
+            border-radius:15px;
+            margin-top:15px;
+            box-shadow:0px 5px 15px rgba(0,0,0,0.3);
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin:10px 0;
+            border:none;
+            border-radius:10px;
+            background:#111827;
+            color:white;
+            outline:none;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:12px;
+            border:none;
+            border-radius:10px;
+            background:linear-gradient(90deg,#4f46e5,#9333ea);
+            color:white;
+            cursor:pointer;
+            font-size:15px;
+            font-weight:500;
+        }
+
+        button:hover{
+            opacity:0.9;
+        }
+
+        .profile-box p{
+            margin:12px 0;
+        }
+
+        a{
+            color:#22c55e;
+            text-decoration:none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+        🎓 Student Portal
+    </div>
+
+    <div class="menu-item" onclick="showSection('create')">Create Profile</div>
+    <div class="menu-item" onclick="showSection('upload')">Upload Resume</div>
+    <div class="menu-item" onclick="showSection('profile')">View Profile</div>
+    <div class="menu-item" onclick="logout()">Logout</div>
+
+</div>
+
+<div class="main">
+
+    <div class="title">
+        Student Dashboard
+    </div>
+
+    <!-- CREATE PROFILE -->
+    <div id="create" class="card">
+
+        <h2>Create Profile</h2>
+
+        <input id="name" placeholder="Full Name">
+        <input id="college" placeholder="College">
+        <input id="branch" placeholder="Branch">
+        <input id="cgpa" placeholder="CGPA">
+        <input id="skills" placeholder="Skills">
+        <input id="tenth" placeholder="10th Percentage">
+        <input id="twelfth" placeholder="12th Percentage">
+        <input id="gradCollege" placeholder="Graduation College">
+
+        <button onclick="createProfile()">Save Profile</button>
+
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="upload" class="card" style="display:none;">
+
+        <h2>Upload Resume</h2>
+
+        <input type="file" id="file">
+
+        <button onclick="uploadResume()">Upload Resume</button>
+
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="card" style="display:none;">
+
+        <h2>Your Profile</h2>
+
+        <div id="profileData" class="profile-box">
+            No profile loaded
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const BASE =
+        "http://localhost:8080";
+
+    // AUTH
+    if(!localStorage.getItem("token")){
+        alert("Login First");
+        window.location = "login.html";
+    }
+
+    // SWITCH
+    function showSection(id){
+
+        document.getElementById("create").style.display="none";
+        document.getElementById("upload").style.display="none";
+        document.getElementById("profile").style.display="none";
+
+        document.getElementById(id).style.display="block";
+
+        if(id==="profile") loadProfile();
+    }
+
+    // CREATE PROFILE
+    function createProfile(){
+
+        fetch(BASE + "/student/create",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer "+localStorage.getItem("token")
+            },
+            body:JSON.stringify({
+                fullName:document.getElementById("name").value,
+                college:document.getElementById("college").value,
+                branch:document.getElementById("branch").value,
+                cgpa:document.getElementById("cgpa").value,
+                skills:document.getElementById("skills").value,
+                tenthPercentage:document.getElementById("tenth").value,
+                twelfthPercentage:document.getElementById("twelfth").value,
+                graduationCollege:document.getElementById("gradCollege").value
+            })
+        })
+        .then(()=>alert("Profile Saved"))
+        .catch(()=>alert("Error"));
+    }
+
+    // LOAD PROFILE (HR SECTION REMOVED ✅)
+    function loadProfile(){
+
+        fetch(BASE + "/student/profile",{
+            headers:{
+                "Authorization":"Bearer "+localStorage.getItem("token")
+            }
+        })
+        .then(res=>res.json())
+        .then(data=>{
+
+            document.getElementById("profileData").innerHTML=`
+
+                <p><b>Name:</b> ${data.fullName ?? "N/A"}</p>
+                <p><b>College:</b> ${data.college ?? "N/A"}</p>
+                <p><b>Branch:</b> ${data.branch ?? "N/A"}</p>
+                <p><b>CGPA:</b> ${data.cgpa ?? "N/A"}</p>
+                <p><b>Skills:</b> ${data.skills ?? "N/A"}</p>
+                <p><b>10th %:</b> ${data.tenthPercentage ?? "N/A"}</p>
+                <p><b>12th %:</b> ${data.twelfthPercentage ?? "N/A"}</p>
+                <p><b>Graduation College:</b> ${data.graduationCollege ?? "N/A"}</p>
+
+                <p><b>Resume:</b>
+                    ${
+                        data.resumeLink
+                        ? `<a href="${data.resumeLink}" target="_blank">View Resume</a>`
+                        : "Not Uploaded"
+                    }
+                </p>
+
+            `;
+        })
+        .catch(()=>{
+            document.getElementById("profileData").innerHTML="No profile found";
+        });
+    }
+
+    // UPLOAD RESUME
+    function uploadResume(){
+
+        const file=document.getElementById("file").files[0];
+
+        if(!file){
+            alert("Select file");
+            return;
+        }
+
+        const form=new FormData();
+        form.append("file",file);
+
+        fetch(BASE+"/student/upload",{
+            method:"POST",
+            headers:{
+                "Authorization":"Bearer "+localStorage.getItem("token")
+            },
+            body:form
+        })
+        .then(()=>alert("Uploaded"))
+        .catch(()=>alert("Upload failed"));
+    }
+
+    // LOGOUT
+    function logout(){
+        localStorage.clear();
+        window.location="login.html";
+    }
+
+</script>
+
+</body>
+</html>

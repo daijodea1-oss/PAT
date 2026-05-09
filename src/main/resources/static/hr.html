@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HR Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Poppins;
+        }
+
+        body{
+            background:#0f172a;
+            color:white;
+            padding:30px;
+            transition:0.3s;
+        }
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:30px;
+        }
+
+        .title{
+            font-size:30px;
+            font-weight:600;
+        }
+
+        .topButtons{
+            display:flex;
+            gap:10px;
+        }
+
+        .darkBtn{
+            background:#111827;
+            color:white;
+        }
+
+        .logoutBtn{
+            background:red;
+            color:white;
+        }
+
+        button{
+            border:none;
+            padding:10px 16px;
+            border-radius:10px;
+            cursor:pointer;
+            color:white;
+            font-weight:500;
+        }
+
+        .students{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+            gap:20px;
+        }
+
+        .card{
+            background:#1e293b;
+            border-radius:18px;
+            padding:20px;
+            box-shadow:0px 5px 15px rgba(0,0,0,0.3);
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-5px);
+        }
+
+        .name{
+            font-size:24px;
+            font-weight:600;
+            margin-bottom:12px;
+        }
+
+        .info{
+            margin:8px 0;
+            color:#cbd5e1;
+        }
+
+        .buttons{
+            margin-top:18px;
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .viewBtn{ background:#2563eb; }
+        .resumeBtn{ background:#10b981; }
+        .deleteBtn{ background:#ef4444; }
+
+        .popup{
+            position:fixed;
+            top:50%;
+            left:50%;
+            transform:translate(-50%,-50%);
+            background:#1e293b;
+            padding:25px;
+            border-radius:18px;
+            width:350px;
+            z-index:1000;
+            box-shadow:0px 0px 20px rgba(0,0,0,0.5);
+        }
+
+        .closeBtn{
+            background:red;
+            margin-top:15px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="title">HR Dashboard</div>
+
+    <div class="topButtons">
+        <button class="darkBtn" onclick="toggleDarkMode()">Dark Mode</button>
+        <button class="logoutBtn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="students" id="students"></div>
+
+<script>
+
+    const BASE_URL = "http://localhost:8080";
+
+    // ================= LOAD STUDENTS =================
+    async function loadStudents(){
+
+        const container = document.getElementById("students");
+        container.innerHTML = "<h2>Loading...</h2>";
+
+        try{
+
+            const res = await fetch(BASE_URL + "/hr/students");
+            const students = await res.json();
+
+            if(!Array.isArray(students) || students.length === 0){
+                container.innerHTML = "<h2>No Students Found</h2>";
+                return;
+            }
+
+            let html = "";
+
+            students.forEach(s => {
+
+                html += `
+                <div class="card">
+
+                    <div class="name">${s.fullName ?? "N/A"}</div>
+
+                    <div class="info">College: ${s.college ?? "N/A"}</div>
+                    <div class="info">Branch: ${s.branch ?? "N/A"}</div>
+                    <div class="info">Skills: ${s.skills ?? "N/A"}</div>
+                    <div class="info">CGPA: ${s.cgpa ?? "N/A"}</div>
+                    <div class="info">10th %: ${s.tenthPercentage ?? "N/A"}</div>
+                    <div class="info">12th %: ${s.twelfthPercentage ?? "N/A"}</div>
+                    <div class="info">Graduation College: ${s.graduationCollege ?? "N/A"}</div>
+
+                    <div class="buttons">
+
+                        <button class="viewBtn"
+                            onclick="viewStudent(${s.id})">
+                            View
+                        </button>
+
+                        <button class="resumeBtn"
+                            onclick="viewResume('${s.resumeLink ?? ""}')">
+                            Resume
+                        </button>
+
+                        <button class="deleteBtn"
+                            onclick="deleteStudent(${s.id})">
+                            Delete
+                        </button>
+
+                    </div>
+
+                </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+        }catch(err){
+            console.log(err);
+            container.innerHTML = "<h2>Error loading students</h2>";
+        }
+    }
+
+    // ================= VIEW STUDENT =================
+    async function viewStudent(id){
+
+        try{
+
+            const res = await fetch(BASE_URL + "/student/" + id);
+            const student = await res.json();
+
+            const old = document.querySelector(".popup");
+            if(old) old.remove();
+
+            const popup = document.createElement("div");
+            popup.className = "popup";
+
+            popup.innerHTML = `
+                <h2>Student Details</h2>
+
+                <p><b>Name:</b> ${student.fullName ?? "N/A"}</p>
+                <p><b>College:</b> ${student.college ?? "N/A"}</p>
+                <p><b>Branch:</b> ${student.branch ?? "N/A"}</p>
+                <p><b>Skills:</b> ${student.skills ?? "N/A"}</p>
+                <p><b>CGPA:</b> ${student.cgpa ?? "N/A"}</p>
+
+                <p><b>10th %:</b> ${student.tenthPercentage ?? "N/A"}</p>
+                <p><b>12th %:</b> ${student.twelfthPercentage ?? "N/A"}</p>
+                <p><b>Graduation College:</b> ${student.graduationCollege ?? "N/A"}</p>
+
+                <p>
+                    <b>Resume:</b>
+                    ${
+                        student.resumeLink
+                        ? `<a href="${student.resumeLink}" target="_blank">Open Resume</a>`
+                        : "Not Uploaded"
+                    }
+                </p>
+
+                <button class="closeBtn" onclick="this.parentElement.remove()">
+                    Close
+                </button>
+            `;
+
+            document.body.appendChild(popup);
+
+        }catch(err){
+            console.log(err);
+            alert("Failed to load profile");
+        }
+    }
+
+    // ================= FIXED RESUME OPEN =================
+    function viewResume(link){
+
+        if(!link || link === "null" || link === ""){
+            alert("Resume not uploaded");
+            return;
+        }
+
+        // FIX: works for both full URL and relative path
+        if(link.startsWith("http")){
+            window.open(link, "_blank");
+        } else {
+            window.open(BASE_URL + link, "_blank");
+        }
+    }
+
+    // ================= DELETE =================
+    function deleteStudent(id){
+
+        fetch(BASE_URL + "/student/" + id, {
+            method: "DELETE"
+        })
+        .then(() => {
+            alert("Deleted Successfully");
+            loadStudents();
+        })
+        .catch(err => {
+            console.log(err);
+            alert("Delete failed");
+        });
+    }
+
+    // ================= DARK MODE =================
+    function toggleDarkMode(){
+        document.body.style.background =
+            document.body.style.background === "white"
+            ? "#0f172a"
+            : "white";
+
+        document.body.style.color =
+            document.body.style.color === "black"
+            ? "white"
+            : "black";
+    }
+
+    // ================= LOGOUT =================
+    function logout(){
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+
+    // INIT
+    loadStudents();
+
+</script>
+
+</body>
+</html>

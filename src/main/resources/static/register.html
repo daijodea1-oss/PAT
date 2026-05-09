@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+
+    ```
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            background:url("https://images.unsplash.com/photo-1521737604893-d14cc237f11d") no-repeat center/cover;
+            position:relative;
+        }
+
+        body::before{
+            content:"";
+            position:absolute;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.6);
+        }
+
+        .card{
+            position:relative;
+            z-index:1;
+            width:360px;
+            padding:30px;
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(20px);
+            border-radius:15px;
+            border:1px solid rgba(255,255,255,0.1);
+            color:white;
+            text-align:center;
+        }
+
+        h2{
+            margin-bottom:20px;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin:10px 0;
+            border:none;
+            outline:none;
+            border-radius:10px;
+            background:rgba(255,255,255,0.1);
+            color:white;
+        }
+
+        input::placeholder{
+            color:#cbd5e1;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            margin-top:10px;
+            border:none;
+            border-radius:10px;
+            background:linear-gradient(90deg,#4f46e5,#9333ea);
+            color:white;
+            cursor:pointer;
+            font-weight:500;
+        }
+
+        button:disabled{
+            opacity:0.6;
+        }
+
+        a{
+            display:block;
+            margin-top:15px;
+            color:#cbd5e1;
+            text-decoration:none;
+        }
+    </style>
+    ```
+
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Create Account</h2>
+
+    ```
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+
+    <button id="registerBtn" onclick="register()">Register</button>
+
+    <a href="login.html">Already have account?</a>
+    ```
+
+</div>
+
+<script>
+
+    const BASE_URL = "http://localhost:8080";
+
+    function register() {
+
+        const btn = document.getElementById("registerBtn");
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!name || !email || !password) {
+            alert("All fields are required");
+            return;
+        }
+
+        if (password.length < 4) {
+            alert("Password must be at least 4 characters");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "Registering...";
+
+        fetch(BASE_URL + "/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, email, password })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Registration failed");
+            return res.json();
+        })
+        .then(data => {
+
+            // ✅ show OTP
+            if (data.otp) {
+                alert("Your OTP is: " + data.otp);
+            }
+
+            alert(data.message || "Registered successfully");
+
+            localStorage.setItem("email", email);
+
+            window.location.href = "verify.html";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Registration failed");
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerText = "Register";
+        });
+    }
+
+</script>
+
+</body>
+</html>
